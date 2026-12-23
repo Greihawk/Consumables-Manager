@@ -1,0 +1,23 @@
+CONSUMABLES MANAGER — CHANGELOG
+
+V2.4 | PILOT DISTRIBUTION
+- Clean distribution build based on V2.3.
+- Removed V1 JSON import/export, browser-data migration and historical upgrade warnings.
+- Generic workplace defaults, clearer first-time administrator setup, simplified database selection and SQLite restoration.
+- Removed redundant Stock out mode selector for workshop-only users.
+- Preserved the V2.3 database format, inventory workflows, user roles, reporting, labels, RFQ drafts and backups.
+- Documentation, blank CSV import template and optional AI-assisted catalogue prompt prepared for distribution.
+- Dedicated local stores computer; no purchasing, network or AI integration.
+
+V2.3 | DEVELOPMENT MILESTONE
+- Local named staff accounts with six-digit PINs.
+- Administrator, stores officer and workshop user access.
+- Configurable inactivity sign-out and manual sign-out without disconnecting.
+- Transaction and RFQ attribution to signed-in user.
+- First-time administrator setup with backup before older database upgrade.
+
+V2.2.5 | DEVELOPMENT MILESTONE
+- Core inventory, scanning, stocktake, photos and labels, supplier RFQs, reporting, SQLite storage and backups.
+- Earlier builds were private development iterations, not part of this distribution.
+
+V1 used browser-local data; V2 introduced local SQLite. Do not distribute legacy development builds as current releases.

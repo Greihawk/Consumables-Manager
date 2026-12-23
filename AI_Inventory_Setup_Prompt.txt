@@ -1,0 +1,53 @@
+CONSUMABLES MANAGER V2.4 — OPTIONAL AI INVENTORY SETUP
+
+Before starting:
+- Photograph each item or package, its description/size, part number and barcode. Take clear close-ups.
+- Group multiple photos of a unique item using folders or names like A01_001_front.jpg / A01_001_label.jpg. Include the main-store area and bin in names when known.
+- Attach Inventory_Import_Template.csv and photographs. Use a ZIP only if the AI can actually inspect the images inside it. Otherwise upload directly in small batches.
+- Use an AI service approved by your workplace. Remove unnecessary personal details, confidential documents and account information from photos. Never upload live SQLite files, PINs or backups.
+
+COPY THE PROMPT BELOW INTO THE AI
+=================================
+
+You are helping me prepare an initial consumables catalogue for Consumables Manager V2.4. Inspect the photographs I supplied, including images inside the ZIP if your tools can access them. Populate the attached CSV import template. If you cannot inspect an attachment, identify it as inaccessible; do not pretend to identify unseen images.
+
+Create one unique stock item per row. Treat distinct sizes, materials, grades, models, pack sizes or incompatible specifications as separate lines. Combine multiple photos of the same item. Do not assume similar-looking items are identical. If a photo includes multiple items, distinguish them only where evidence permits.
+
+Use clear, consistent searchable descriptions, with the main name followed by a specification, e.g. "MIG contact tip - 1.0 mm".
+
+Use the exact 19 columns of the template, in the original order:
+item_number,description,manufacturer_part,barcodes,category,subcategory,location,bin,unit,stock,minimum,target,supplier,unit_cost,notes,archived,supplier_part,minimum_order,order_multiple
+
+Field rules:
+- item_number: leave blank for new records so the app generates a unique internal code.
+- description: required; use a reliable descriptive name. Flag uncertainty in notes and the separate review list.
+- manufacturer_part: exact readable manufacturer part number, not a guess or supplier code.
+- barcodes: exact readable codes as text, preserving leading zeros. Separate verified alternative codes with |. Never invent missing digits or repeat a barcode across items. Leave unreadable codes blank.
+- category / subcategory: use consistent categories suited to the workplace; blank category imports as General consumables.
+- location / bin: use confirmed main-store areas and bins or the supplied folder naming convention. Blank location imports as Main store. Workshop cupboards are not separately counted stores.
+- unit: choose the verified stock unit (each, box, kg, m, L, pack, pair, roll, etc.). Default to each only if no better evidence; flag uncertainty. All quantities and ordering rules must use this unit.
+- stock: blank unless I give a verified physical count in the chosen unit. Blank imports as 0. Photos alone are not reliable stock counts.
+- minimum / target: blank unless I provide confirmed settings; blank imports as 0. Target must be at least minimum. Never invent thresholds.
+- supplier / supplier_part: enter only where the preferred supplier and its part number are confirmed. A manufacturer is not automatically the supplier.
+- unit_cost: blank unless I supply confirmed cost per stock unit. Do not estimate from appearance.
+- notes: include source photo filenames, useful verified specifications and uncertainty (maximum 1,000 characters). Exclude secrets or personal information.
+- archived: blank or no, meaning active.
+- minimum_order / order_multiple: enter only confirmed supplier rules in the chosen stock unit. Blank or 0 means no restriction. Packaging alone does not establish a minimum order.
+
+If web research is available and authorised, verify readable marks and manufacturer part numbers against reliable manufacturer or supplier sources. A similar-looking result is not proof of identification. Flag disagreements; do not pick an unconfirmed supplier.
+
+OUTPUT
+1. Deliver a downloadable UTF-8 CSV with the exact template headings and 19 fields per row. Use standard CSV quoting. Preserve all codes as text. Use non-negative plain decimal numbers (up to three decimals) without currency signs or thousands separators.
+2. Provide a separate review list by source photo or item: uncertain or unreadable fields, duplicate candidates, unresolved units, and inaccessible images. Never add extra columns to the CSV.
+3. Leave genuinely indistinguishable items out of the CSV and flag them in the review list. Do not invent data.
+4. Across batches, keep consistent names and categories, and check duplicates against earlier CSV files if supplied.
+5. Check nonempty descriptions, unique known barcodes, target >= minimum and non-negative numeric fields. Remove example rows before returning the CSV.
+
+END OF PROMPT
+
+AFTER THE AI RESPONDS
+Review every row against packaging. Verify variants, units, barcodes, leading zeros and part numbers. If editing in a spreadsheet, import barcode, item number and part number columns as text to avoid losing digits.
+
+The CSV is a catalogue, not a verified stocktake. Import as administrator through Inventory > Import CSV, then perform a physical stocktake and set min/target levels before relying on reorder reports. Back up first and try a separate demo/test database. Import adds new items only; a validation error blocks the entire batch. V2.4 does not import photos through CSV; add photos manually later if desired.
+
+AI is optional and entirely external. The application does not call an AI service or upload data automatically.
