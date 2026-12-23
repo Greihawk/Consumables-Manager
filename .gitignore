@@ -1,0 +1,13 @@
+# Exclude workplace data and backups
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite-*
+*.db-*
+ECM_Backup_*
+backup/
+backups/
+inventory-data/
+*.zip
+Thumbs.db
+.DS_Store
