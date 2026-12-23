@@ -1,5 +1,15 @@
 CONSUMABLES MANAGER — CHANGELOG
 
+V2.5 | RELIABILITY UPDATE — PILOT
+- Quantity Enter no longer posts stock movements. Explicit confirmation is required. Known codes of any length are recognised; unusually large manually confirmed amounts receive an extra warning.
+- Create, Demo and Restore use folder-based, unused-filename selection; existing files (including empty files) and directories are skipped. No Save File picker on creation.
+- Transaction history uses indexed lookups and 100-row pagination; CSV export retains all filtered results.
+- Reject unknown CSV column headings.
+- Enter-key submission for supplier, routine item/RFQ preparation and Add/Edit user inputs.
+- Retain PIN retry delay across reload when browser local storage permits.
+- Same SQLite file format as V2.3/V2.4; no migration required.
+- Update documentation and include a dependency-free developer regression suite; native folder/scanner acceptance testing remains necessary.
+
 V2.4 | PILOT DISTRIBUTION
 - Clean distribution build based on V2.3.
 - Removed V1 JSON import/export, browser-data migration and historical upgrade warnings.

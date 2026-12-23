@@ -1,4 +1,4 @@
-Consumables Manager V2.4 includes the sql.js 1.13.0 SQLite engine.
+Consumables Manager V2.5 includes the sql.js 1.13.0 SQLite engine.
 The original licence notice embedded in the application is reproduced below.
 
 sql.js 1.13.0 license:

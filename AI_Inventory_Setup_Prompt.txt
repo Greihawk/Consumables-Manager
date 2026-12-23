@@ -1,4 +1,4 @@
-CONSUMABLES MANAGER V2.4 — OPTIONAL AI INVENTORY SETUP
+CONSUMABLES MANAGER V2.5 — OPTIONAL AI INVENTORY SETUP
 
 Before starting:
 - Photograph each item or package, its description/size, part number and barcode. Take clear close-ups.
@@ -9,7 +9,7 @@ Before starting:
 COPY THE PROMPT BELOW INTO THE AI
 =================================
 
-You are helping me prepare an initial consumables catalogue for Consumables Manager V2.4. Inspect the photographs I supplied, including images inside the ZIP if your tools can access them. Populate the attached CSV import template. If you cannot inspect an attachment, identify it as inaccessible; do not pretend to identify unseen images.
+You are helping me prepare an initial consumables catalogue for Consumables Manager V2.5. Inspect the photographs I supplied, including images inside the ZIP if your tools can access them. Populate the attached CSV import template. If you cannot inspect an attachment, identify it as inaccessible; do not pretend to identify unseen images.
 
 Create one unique stock item per row. Treat distinct sizes, materials, grades, models, pack sizes or incompatible specifications as separate lines. Combine multiple photos of the same item. Do not assume similar-looking items are identical. If a photo includes multiple items, distinguish them only where evidence permits.
 
@@ -48,6 +48,6 @@ END OF PROMPT
 AFTER THE AI RESPONDS
 Review every row against packaging. Verify variants, units, barcodes, leading zeros and part numbers. If editing in a spreadsheet, import barcode, item number and part number columns as text to avoid losing digits.
 
-The CSV is a catalogue, not a verified stocktake. Import as administrator through Inventory > Import CSV, then perform a physical stocktake and set min/target levels before relying on reorder reports. Back up first and try a separate demo/test database. Import adds new items only; a validation error blocks the entire batch. V2.4 does not import photos through CSV; add photos manually later if desired.
+The CSV is a catalogue, not a verified stocktake. Import as administrator through Inventory > Import CSV, then perform a physical stocktake and set min/target levels before relying on reorder reports. Back up first and try a separate demo/test database. Import adds new items only; a validation error or unknown column heading blocks the entire batch. V2.5 does not import photos through CSV; add photos manually later if desired.
 
 AI is optional and entirely external. The application does not call an AI service or upload data automatically.
