@@ -1,12 +1,16 @@
-# V2.5 pilot acceptance and regression checks
+# V2.6 development acceptance and regression checks
 
 ## Run the optional automated suite (developers only)
 
 With Node.js available, open a terminal in the extracted folder:
 
-    node Consumables_Manager_V2.5_Regression_Tests.cjs
+    node Consumables_Manager_V2.6_Regression_Tests.cjs
 
 No npm install, server, credentials or real database is required. The suite executes the embedded SQLite engine, uses a simulated DOM, substitutes temporary in-memory file handles for native pickers, and tests the application event handlers. It checks filename collision handling, scan-to-quantity protection, explicit movements, history filtering and paging, unknown CSV headings, Enter submission in supplier and user dialogs, PIN retry persistence, role access and SQLite encode/decode. This is not a physical browser/USB scanner test.
+
+## V2.6 checks
+
+Use demo data. Check the [label printer test guide](V2.6_Label_Printer_Test_Guide.txt). With a remembered folder requiring permission, trigger an automatic backup and check the administrator can reconnect from the warning. Cancel or deny access and confirm the warning remains. Grant access and verify the new backup before checking that the warning clears. Confirm stores and workshop users cannot reconnect from the banner.
 
 ## Local acceptance tests (do before real inventory)
 
@@ -34,5 +38,5 @@ Use V2.5 instead of V2.4 for real stock. Check prior history for unrealistically
 - [ ] Local tests above pass on the intended browser and scanner.
 - [ ] Only generic app, documentation, template, notices and tests appear in the repository.
 - [ ] No user databases, backups, PINs, personal contact details or photos are included.
-- [ ] Release tag v2.5 points to the correct commit; attach the V2.5 public release ZIP and mark as a pilot pre-release.
-- [ ] V2.4 is clearly superseded; withdraw its downloadable release if appropriate.
+- [ ] Confirm the stable V2.5 baseline remains available on main.
+- [ ] Obtain owner approval before tagging or publishing a new release.

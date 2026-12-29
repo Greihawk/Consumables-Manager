@@ -1,6 +1,6 @@
 # Consumables Manager
 
-**V2.5 — Reliability update (pilot release)** | Standalone stockroom inventory | Local SQLite
+**V2.6 — Unpublished development build** | Standalone stockroom inventory | Local SQLite
 
 A lightweight, no-installation inventory manager for consumables held in one main store. Designed for workshop, teaching, maintenance and other stockrooms that need stock control without purchasing software.
 
@@ -25,9 +25,15 @@ A lightweight, no-installation inventory manager for consumables held in one mai
 
 **Upgrade from V2.4 before relying on real stock.** Create a verified backup, close the earlier app, then open a copy of the database in V2.5. Check past history for improbable movements, and correct mistakes through documented counts or eligible administrator reversals. Keep the backup unchanged.
 
-## Getting started
+## Testing V2.6
 
-1. Download the pilot ZIP from Releases (once published), or obtain it from your pilot coordinator.
+Open [Consumables Manager V2.6](Consumables_Manager_V2.6_Test.html) from disk in desktop Chrome or Edge. Use demo data or a backed-up database copy. See the [development handover](CODEX_HANDOVER.md) and [label printer test guide](V2.6_Label_Printer_Test_Guide.txt). Physical printer testing is outstanding.
+
+## Getting started with stable V2.5
+
+The PDF guides cover V2.5. Its application, regression suite and release notes remain on [main](https://github.com/Greihawk/Consumables-Manager/tree/main).
+
+1. Download the pilot ZIP from Releases, or obtain it from your pilot coordinator.
 2. Extract the ZIP to a folder; open Consumables_Manager_V2.5.html from disk in desktop Chrome or Edge. Do not run it inside a ZIP or a GitHub web preview.
 3. Choose **Create database**, enter a filename and choose a local, non-synchronised folder. If that filename exists, the app chooses an unused numbered filename instead.
 4. Create an administrator account and six-digit PIN.
@@ -47,7 +53,7 @@ Choose **Create demo** instead to try the built-in engineering sample items in a
 | [CSV import template](Inventory_Import_Template.csv) | Blank CSV with supported headings |
 | [Optional AI setup prompt](AI_Inventory_Setup_Prompt.txt) | Draft a catalogue from verified photo identification |
 | [Changelog](CHANGELOG.txt) | Release history |
-| [Regression tests](Consumables_Manager_V2.5_Regression_Tests.cjs) | Optional developer checks; not used at runtime |
+| [Regression tests](Consumables_Manager_V2.6_Regression_Tests.cjs) | Optional developer checks; not used at runtime |
 | [Test and release checklist](TESTING.md) | Local pilot acceptance and verification |
 | [Licence](LICENSE.txt) | MIT licence for original project |
 | [Third-party notices](THIRD_PARTY_NOTICES.txt) | Embedded software notice |
@@ -77,7 +83,7 @@ Choose **Create demo** instead to try the built-in engineering sample items in a
 
 The included optional regression script runs with Node.js (no npm dependencies) in the same folder as the HTML:
 
-    node Consumables_Manager_V2.5_Regression_Tests.cjs
+    node Consumables_Manager_V2.6_Regression_Tests.cjs
 
 It exercises the embedded SQLite engine and simulated UI/file-handle paths; it does not use your working database or authenticate to any service. Native Windows browser file pickers and physical scanners require a local acceptance trial. Normal users do not need Node.js.
 
