@@ -598,7 +598,10 @@ async function restoreBackup(file){if(!file||fileHandle&&!isAdmin())return;const
 /* Both manual and automatic backups use the one approved directory. No per-backup save picker. */
 async function writeBackupToFolder(folder){
  if(!folder||!fileHandle||!savedBytes)throw Error('Open a database and choose a backup folder first.');
- if(folder.queryPermission&&await folder.queryPermission({mode:'readwrite'})!=='granted')throw Error('Backup folder permission was lost. Reconnect the folder in Settings.');
+ if(folder.queryPermission&&await folder.queryPermission({mode:'readwrite'})!=='granted'){
+  if(folder===backupDir)backupDir=null;
+  throw Error('Backup folder permission was lost. Reconnect the folder in Settings.');
+ }
  const base=backupName();
  for(let n=1;n<=999;n++){
   const name=n===1?base:base.replace(/\.sqlite$/i,'_'+n+'.sqlite');
@@ -621,12 +624,20 @@ async function connectBackupFolder(folder){
  if(!await allowWrite(folder))throw Error('Backup folder permission was not granted. Select or reconnect a folder in Settings.');
  backupDir=folder;rememberedBackup=folder;await rememberHandle('backup',folder);
 }
+const reconnectNotice='Reconnect the backup folder in Settings to resume automatic backups.';
+function backupWarning(){
+ if(!backupFault)return '';
+ const reconnect=backupFault===reconnectNotice&&rememberedBackup&&!backupDir&&fileHandle&&savedBytes&&isAdmin();
+ const message=reconnect?'Reconnect the backup folder to resume automatic backups.':backupFault;
+ return '<div class="banner warn no-print wrap"><div>'+esc(message)+'</div>'+
+  (reconnect?addBtn('Reconnect backup folder','reconnectBackup','check','small'):'')+'</div>';
+}
 async function automaticBackup(){
  if(!savedBytes)return null;
- if(!backupDir){if(rememberedBackup)backupFault='Reconnect the backup folder in Settings to resume automatic backups.';return null}
+ if(!backupDir){if(rememberedBackup)backupFault=reconnectNotice;return null}
  if(lastBackupAt&&localDay(lastBackupAt)===localDay())return null;
  try{await writeBackupToFolder(backupDir);return lastBackupAt}
- catch(e){backupFault='Automatic backup failed: '+(e.message||String(e));return null}
+ catch(e){backupFault=!backupDir&&rememberedBackup?reconnectNotice:'Automatic backup failed: '+(e.message||String(e));return null}
 }
 async function manualBackup(mode='save'){
  if(!fileHandle||!savedBytes)throw Error('Open a database first.');
@@ -762,7 +773,7 @@ function labelProfileChanged(id,t){
 }
 function nav(){const u=currentUser();$('nav').innerHTML=u?route.map(([group,items])=>{const allowed=items.filter(([p])=>canPage(p));return allowed.length?'<div class="nav-label">'+group+'</div>'+allowed.map(([p,name,ic])=>'<button class="'+(page===p?'active':'')+'" data-nav="'+p+'">'+icon(ic)+esc(name)+'</button>').join(''):''}).join('')+(isAdmin()?'<button type="button" data-action="exitDatabase" class="exit-database">'+icon('exit')+'Exit database</button>':''):'';$('crumb').textContent=u?(route.flatMap(r=>r[1]).find(r=>r[0]===page)?.[1]||'Dashboard'):fileHandle?'Sign in':'Database'}
 function go(p,itemId=null){if(!fileHandle||busy||!canPage(p))return;if(!route.flatMap(r=>r[1]).some(r=>r[0]===p))return;page=p;if(p==='history')historyPageIndex=0;$('sidebar').classList.remove('open');if(['out','in','count'].includes(p)){scan={mode:p,id:itemId,value:itemId?getItem(itemId)?.code:'',error:'',qty:p==='count'?'':'1',note:'',destination:''}}render();window.scrollTo(0,0);if(['out','in','count'].includes(p))requestAnimationFrame(()=>itemId?$('scanQty')?.focus():$('scanCode')?.focus())}
-function render(){if(currentUser()&&!canPage(page))page=currentUser().role==='workshop'?'out':'dashboard';applySettings();nav();$('themeBtn').disabled=!isAdmin();if(!fileHandle){$('nav').innerHTML='';$('app').innerHTML=storageGate();updateStorageUI();return}if(!currentUser()){$('app').innerHTML=authGate();updateStorageUI();return}let header='';if(saveFault)header='<div class="banner warn"><div><strong>Save not confirmed.</strong> '+esc(saveFault)+' Reopen the database before recording more changes.</div>'+(isAdmin()?addBtn('Reopen database','reconnectDatabase','check','small'):'<span>Ask an administrator to reopen the database.</span>')+'</div>';if(page==='dashboard'&&!db.demo&&(!lastBackupAt||Date.now()-Date.parse(lastBackupAt)>24*60*60*1000))header+='<div class="banner warn no-print"><div><strong>Backup reminder</strong> — Save a dated database backup.</div>'+addBtn('Save backup','backup','download','small')+'</div>';if(backupFault)header+='<div class="banner warn no-print">'+esc(backupFault)+'</div>';if(storageError||bootError)header='<div class="banner warn">'+icon('alert')+'<div>'+esc(storageError||bootError)+'</div></div>';if(db.demo)header+='<div class="banner no-print"><div><strong>Sample inventory</strong> — demo items are for testing only.</div>'+(isAdmin()?addBtn('Start with empty inventory','clearDemo','archive','small'):'')+'</div>';$('app').innerHTML=header+({dashboard:dashboard,inventory:inventory,out:scanPage,in:scanPage,count:scanPage,reorder:reorderPage,reports:reportsPage,suppliers:suppliersPage,labels:labelsPage,history:historyPage,settings:settingsPage,users:usersPage}[page]());if(page==='inventory')drawInventory();if(page==='reorder')drawReorder();if(page==='reports')drawReports();if(page==='suppliers')drawSuppliers();if(page==='history')drawHistory();if(page==='labels'){drawLabelItems();drawLabels()}if(['out','in','count'].includes(page))drawScan();updateStorageUI()}
+function render(){if(currentUser()&&!canPage(page))page=currentUser().role==='workshop'?'out':'dashboard';applySettings();nav();$('themeBtn').disabled=!isAdmin();if(!fileHandle){$('nav').innerHTML='';$('app').innerHTML=storageGate();updateStorageUI();return}if(!currentUser()){$('app').innerHTML=authGate();updateStorageUI();return}let header='';if(saveFault)header='<div class="banner warn"><div><strong>Save not confirmed.</strong> '+esc(saveFault)+' Reopen the database before recording more changes.</div>'+(isAdmin()?addBtn('Reopen database','reconnectDatabase','check','small'):'<span>Ask an administrator to reopen the database.</span>')+'</div>';if(page==='dashboard'&&!db.demo&&(!lastBackupAt||Date.now()-Date.parse(lastBackupAt)>24*60*60*1000))header+='<div class="banner warn no-print"><div><strong>Backup reminder</strong> — Save a dated database backup.</div>'+addBtn('Save backup','backup','download','small')+'</div>';header+=backupWarning();if(storageError||bootError)header='<div class="banner warn">'+icon('alert')+'<div>'+esc(storageError||bootError)+'</div></div>';if(db.demo)header+='<div class="banner no-print"><div><strong>Sample inventory</strong> — demo items are for testing only.</div>'+(isAdmin()?addBtn('Start with empty inventory','clearDemo','archive','small'):'')+'</div>';$('app').innerHTML=header+({dashboard:dashboard,inventory:inventory,out:scanPage,in:scanPage,count:scanPage,reorder:reorderPage,reports:reportsPage,suppliers:suppliersPage,labels:labelsPage,history:historyPage,settings:settingsPage,users:usersPage}[page]());if(page==='inventory')drawInventory();if(page==='reorder')drawReorder();if(page==='reports')drawReports();if(page==='suppliers')drawSuppliers();if(page==='history')drawHistory();if(page==='labels'){drawLabelItems();drawLabels()}if(['out','in','count'].includes(page))drawScan();updateStorageUI()}
 function stat(cap,val,ic,cl='',sub=''){return '<div class="panel stat '+cl+'"><div class="cap">'+esc(cap)+'</div><div class="stat-icon">'+icon(ic)+'</div><div class="val '+(cl==='warn'?'warntext':cl==='red'?'redtext':'')+'">'+esc(val)+'</div><div class="tiny muted">'+esc(sub)+'</div></div>'}
 function dashboard(){let items=activeItems(),low=items.filter(i=>status(i)==='low'),out=items.filter(i=>status(i)==='out'),needed=items.filter(i=>reorder(i)>0),today=db.movements.filter(m=>new Date(m.when).toDateString()===new Date().toDateString()&&m.type!=='OPENING');let recent=db.movements.slice().reverse().slice(0,7);return pageHead('Dashboard','Manage consumables held in the main store.',addBtn('Save backup','backup','download')+addBtn('Add item','add','plus','primary'))+
  '<div class="stack"><div class="grid4">'+stat('Active items',items.length,'box','','Unique inventory lines')+stat('Low stock',low.length,'alert','warn','At or below minimum')+stat('Out of stock',out.length,'out','red','Zero quantity on hand')+stat('Movements today',today.length,'history','','Stock transactions')+'</div>'+

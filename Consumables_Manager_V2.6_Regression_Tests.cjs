@@ -72,6 +72,54 @@ run("page='users';modalSaved=0;modalSave=()=>{modalSaved++}");
 const userField=element('userPin');userField.tagName='INPUT';userField.type='password';userField.closest=()=>({id:'userForm',reportValidity:()=>true});let preventUser=false;keydown({key:'Enter',target:userField,preventDefault(){preventUser=true}});await new Promise(r=>setTimeout(r,0));assert.equal(preventUser,true);assert.equal(run('modalSaved'),1);console.log('User dialog Enter dispatches save exactly once');
 run("db.settings.users[0].role='workshop';page='out'");assert.equal(run("hasCap('out')"),true);assert.equal(run("hasCap('manage')"),false);assert.doesNotThrow(()=>run("requireAction('confirmMovement')"));assert.throws(()=>run("requireAction('newDemo')"));console.log('Workshop user can confirm stock out, cannot create a database');
 
+// Exercise the actual reconnect dispatcher and verified SQLite write with synthetic handles.
+let permission='prompt',response='denied',failWrite=false;
+context.backups={name:'Backups',queryPermission:async()=>permission,
+ requestPermission:async({mode})=>{
+  assert.equal(mode,'readwrite');
+  if(response==='cancel')throw new DOMException('Cancelled','AbortError');
+  return permission=response;
+ },
+ getFileHandle:async(name,options)=>{
+  if(failWrite&&options.create)throw Error('Disk full');
+  return folder.getFileHandle(name,options);
+ }};
+const reconnectButton=/data-action="reconnectBackup"/;
+const reconnect=()=>run("handleAction('reconnectBackup')");
+await run("rememberedBackup=backups;backupDir=null;lastBackupAt=null;testToast='';automaticBackup()");
+for(const role of ['workshop','stores']){
+ context.testRole=role;
+ run('db.settings.users[0].role=testRole');
+ assert.doesNotMatch(run('backupWarning()'),reconnectButton);
+ await assert.rejects(reconnect(),/permission/);
+}
+run("db.settings.users[0].role='admin';page='dashboard';render()");
+assert.match(element('app').innerHTML,reconnectButton);
+assert.match(run('backupWarning()'),/Reconnect backup folder/);
+assert.doesNotMatch(run('rememberedBackup=null;backupWarning()'),reconnectButton);
+run('rememberedBackup=backups');
+for(response of ['cancel','denied']){
+ await assert.rejects(reconnect(),/Cancelled|not granted/);
+ assert.match(run('backupWarning()'),reconnectButton);
+ assert.equal(run('testToast'),'');
+}
+response='granted';failWrite=true;
+await assert.rejects(reconnect(),/Disk full/);
+assert.match(run('backupWarning()'),/Disk full/);
+assert.doesNotMatch(run('backupWarning()'),reconnectButton);
+assert.equal(run('testToast'),'');
+assert.equal(run('lastBackupAt'),null);
+failWrite=false;permission='prompt';
+await run('automaticBackup()');
+assert.match(run('backupWarning()'),reconnectButton);
+await reconnect();
+assert.match(run('testToast'),/Backup saved and verified/);
+assert(run('lastBackupAt'));
+assert.equal(run('backupWarning()'),'');
+assert.doesNotMatch(element('app').innerHTML,reconnectButton);
+const backupFile=files.get(run("testToast.split(' / ').pop()"));
+assert.deepEqual(new Uint8Array(await (await backupFile.getFile()).arrayBuffer()),run('savedBytes'));
+console.log('Backup banner, role checks, cancellation, denial, write failure and verified reconnect passed');
 
 // Dedicated label printer: validate formats and persistent settings, no SQLite schema changes.
 run("labelFormat='roll';labelW=50.8;labelH=25.4;labelInset=1.5;labelDpi=203;labelCopies=1;labelCompact=false;labelBorder=false;labelMode='stockroom'");
