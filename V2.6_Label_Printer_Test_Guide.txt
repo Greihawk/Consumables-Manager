@@ -1,0 +1,72 @@
+CONSUMABLES MANAGER V2.6 — LABEL PRINTER TEST BUILD
+------------------------------------------------
+This is a test build based on the public V2.5 release. The SQLite database
+format is unchanged. Please use a demo database or a backed-up COPY of
+your real database for the first trial; leave the original V2.5 application
+and live database unchanged until the new print workflow has been tested.
+
+WHAT'S NEW
+- Sheet printer mode (A4/Letter or another paper size). Existing label
+  layout remains; adjustable page margin, label gap and cutting borders.
+- Label printer mode for Zebra and other Windows-recognised label printers.
+  One page per label/copy, exact requested page dimensions, no page margins,
+  no cutting border by default. The printed content has a small 0.5 mm
+  edge allowance to prevent rounding errors creating a second page.
+- Common metric/imperial label presets; custom sizes 25–190 mm wide and
+  15–180 mm high, to 0.1 mm. Use only media your printer actually supports.
+- 203, 300 and 600 dpi options; Code 128 B/C optimisation and integral
+  nominal printer-dot bar widths. Blocks a barcode that would require less
+  than two printer dots per narrow bar. Verify with a physical scanner.
+- Optional compact details for small labels; normal photos, both label
+  types and multiple copies retained. Compact details hides part/location.
+- Sheet/roll dimensions, margins, gap, border, resolution and compact
+  option remembered separately in local browser storage where available.
+  The printer itself and driver settings are managed by Windows/browser.
+
+FIRST TEST ON YOUR ZEBRA
+1. Ensure Windows can already print to the Zebra. Use its existing installed
+   printer driver. The app uses the normal system printing mechanism.
+   It does not install drivers or Zebra Browser Print and does not send
+   raw ZPL commands.
+2. Measure the label face only: width across the printhead, height in the
+   feed direction. Do not include the gap between label faces. Set the
+   corresponding media size and sensing type (gap/mark/continuous as
+   appropriate) in the Zebra driver. Calibrate media if the printer
+   requires it.
+3. Open the standalone test HTML from disk in Chrome or Edge. Open a
+   separate test database or create a demo database. Sign in.
+4. Labels > Print format > Label printer (Zebra / other).
+5. Choose a size preset or enter the exact measured width/height.
+   Choose your printer's actual resolution. Start with 1.5 mm inside edge
+   margin. For small labels reduce it only if your printer can reliably
+   print near the edges; for 38 x 25 mm at 203 dpi, 0.5 mm worked in the
+   simulated test for a standard ECM item number.
+6. Select ONE item and ONE copy. Initially turn photos off and keep the
+   cutting border off. If the content is too large, choose compact details.
+7. Click Print labels. In Chrome/Edge select the Zebra, choose the same
+   media size or use system print dialogue if necessary, set actual size
+   (100%), margins None, and headers/footers off. Do not fit to page or
+   rotate the artwork unless required to match the printer's media.
+   Preview should be exactly one page at the selected label size.
+8. Print, measure and scan the barcode into Stock out on the TEST database.
+   Verify it resolves to the correct item, without recording a movement.
+9. Test two different items and two copies each: the print dialogue should
+   show four pages and the printer should feed four labels with no blanks.
+10. Test a photo label, a workshop identification-only label and A4 sheet
+    printing. Check text, alignment, physical size and scan results.
+
+TEST RESULTS
+- Existing V2.5 JavaScript regression suite: passed.
+- New label geometry, profiles, Code 128 character and checksum round-trip
+  tests: passed.
+- Simulated WebKit/GTK print-to-PDF: three pages at 50.8 x 25.4 mm,
+  two pages at 38 x 25 mm, two identification-only labels, one photo label
+  at 50 x 30 mm/300 dpi, and multiple labels tiled on one A4 page. The
+  sample 50.8 x 25.4 and 38 x 25 barcode images decoded successfully.
+- Browser CSS size rules were checked, but the actual Chrome/Edge Windows
+  print dialogue and Zebra hardware could not be tested here. Printer
+  drivers can override CSS page sizes, scale or rotate content.
+  Report the model, resolution, media size and any problem (clipping,
+  extra blank labels, incorrect size, failed scan) before public release.
+
+No database changes are required by the label printer preferences.
